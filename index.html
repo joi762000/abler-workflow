@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Take-Home Project · Abler</title>
+    <meta
+      name="description"
+      content="AI-driven CI/CD take-home project for the Back End / Fullstack Engineer role at Abler."
+    />
+    <meta property="og:title" content="Take-Home Project · Abler" />
+    <meta
+      property="og:description"
+      content="Build a tiny full-stack app plus an AI CI/CD pipeline that ships changes to it."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%BD%EF%B8%8F%3C/text%3E%3C/svg%3E"
+    />
+    <style>
+      :root {
+        --bg: #fafaf8;
+        --surface: #ffffff;
+        --ink: #111418;
+        --ink-soft: #4a525c;
+        --muted: #6b7480;
+        --line: #e5e3dd;
+        --accent: #0a7e3a;
+        --accent-soft: #e8f5ee;
+        --warn: #b45309;
+        --warn-soft: #fef3e2;
+        --danger: #b91c1c;
+        --danger-soft: #fdecec;
+        --info: #1d4ed8;
+        --info-soft: #e8efff;
+        --code-bg: #1a1d22;
+        --code-ink: #e8e6df;
+        --shadow: 0 1px 2px rgba(15, 20, 25, 0.04),
+          0 8px 24px rgba(15, 20, 25, 0.06);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0e1014;
+          --surface: #14171c;
+          --ink: #ececec;
+          --ink-soft: #c4c8cf;
+          --muted: #8b929d;
+          --line: #262a31;
+          --accent: #3ecb6e;
+          --accent-soft: #11321f;
+          --warn: #f3b760;
+          --warn-soft: #3a2a10;
+          --danger: #f08a8a;
+          --danger-soft: #3a1818;
+          --info: #8fb0ff;
+          --info-soft: #142142;
+          --code-bg: #0a0c10;
+          --code-ink: #e8e6df;
+          --shadow: 0 1px 2px rgba(0, 0, 0, 0.4),
+            0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family:
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          Inter,
+          Roboto,
+          sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+
+      .wrap {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 56px 24px 96px;
+      }
+
+      header {
+        margin-bottom: 40px;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted);
+        font-weight: 600;
+      }
+
+      .eyebrow::before {
+        content: '';
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent);
+      }
+
+      h1 {
+        font-size: clamp(28px, 4vw, 40px);
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+        margin: 12px 0 8px;
+      }
+
+      .lede {
+        font-size: 18px;
+        color: var(--ink-soft);
+        margin: 0;
+      }
+
+      .meta {
+        margin-top: 20px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        color: var(--ink-soft);
+        font-size: 13px;
+        padding: 4px 10px;
+        border-radius: 999px;
+      }
+
+      h2 {
+        font-size: 22px;
+        letter-spacing: -0.01em;
+        margin: 48px 0 12px;
+        padding-top: 8px;
+      }
+
+      h3 {
+        font-size: 16px;
+        margin: 28px 0 8px;
+        color: var(--ink);
+      }
+
+      p {
+        margin: 0 0 14px;
+      }
+
+      ul,
+      ol {
+        margin: 0 0 16px;
+        padding-left: 22px;
+      }
+
+      li {
+        margin-bottom: 6px;
+      }
+
+      strong {
+        color: var(--ink);
+      }
+
+      a {
+        color: var(--accent);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        text-decoration-thickness: 1px;
+      }
+
+      a:hover {
+        text-decoration-thickness: 2px;
+      }
+
+      code {
+        font-family: ui-monospace, SFMono-Regular, 'JetBrains Mono', Menlo,
+          monospace;
+        font-size: 0.88em;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        padding: 1px 6px;
+        border-radius: 5px;
+        color: var(--ink);
+      }
+
+      pre {
+        background: var(--code-bg);
+        color: var(--code-ink);
+        padding: 16px 18px;
+        border-radius: 10px;
+        overflow-x: auto;
+        font-size: 13.5px;
+        line-height: 1.55;
+        margin: 0 0 20px;
+        box-shadow: var(--shadow);
+      }
+
+      pre code {
+        background: transparent;
+        border: 0;
+        padding: 0;
+        color: inherit;
+        font-size: inherit;
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 20px 22px;
+        box-shadow: var(--shadow);
+      }
+
+      .pipeline {
+        margin: 24px 0 8px;
+      }
+
+      .pipeline ol {
+        counter-reset: step;
+        list-style: none;
+        padding: 0;
+      }
+
+      .pipeline ol > li {
+        counter-increment: step;
+        position: relative;
+        padding-left: 44px;
+        margin-bottom: 18px;
+      }
+
+      .pipeline ol > li::before {
+        content: counter(step);
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-weight: 700;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .seeds {
+        display: grid;
+        gap: 12px;
+        margin: 12px 0 20px;
+      }
+
+      .seed {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        gap: 14px;
+        align-items: center;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 12px 16px;
+      }
+
+      .seed .n {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: var(--bg);
+        border: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .seed .t {
+        font-size: 15px;
+      }
+
+      .risk {
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        padding: 3px 9px;
+        border-radius: 6px;
+        white-space: nowrap;
+      }
+
+      .risk-low {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+      .risk-med {
+        background: var(--warn-soft);
+        color: var(--warn);
+      }
+      .risk-high {
+        background: var(--danger-soft);
+        color: var(--danger);
+      }
+
+      .callout {
+        background: var(--info-soft);
+        border: 1px solid color-mix(in srgb, var(--info) 30%, transparent);
+        border-radius: 10px;
+        padding: 14px 18px;
+        margin: 20px 0;
+        font-size: 15px;
+        color: var(--ink);
+      }
+
+      .callout strong {
+        color: var(--info);
+      }
+
+      footer {
+        margin-top: 64px;
+        padding-top: 24px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 14px;
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      footer a {
+        color: var(--muted);
+      }
+
+      @media (max-width: 540px) {
+        .wrap {
+          padding: 32px 18px 64px;
+        }
+        .seed {
+          grid-template-columns: auto 1fr;
+        }
+        .seed .risk {
+          grid-column: 2;
+          justify-self: start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <span class="eyebrow">Take-home project</span>
+        <h1>AI-driven Club Roster</h1>
+        <p class="lede">
+          A tiny full-stack app, plus an AI CI/CD pipeline that ships changes
+          to it. We're hiring a Back End / Fullstack Engineer at
+          <a href="https://abler.io">Abler</a>.
+        </p>
+        <div class="meta">
+          <span class="chip">~4–6 hours with AI</span>
+          <span class="chip">Node.js · NestJS · GraphQL</span>
+          <span class="chip">React 19 · TypeScript</span>
+          <span class="chip">GitHub Actions · LLM agents</span>
+        </div>
+      </header>
+
+      <section>
+        <p>
+          The app is intentionally small. The point of the exercise is the
+          <strong>agentic pipeline around it</strong> — how you design and
+          calibrate AI agents to implement, review, and ship code safely. We'd
+          rather see a boring CRUD app with an excellent pipeline than a
+          clever app with a brittle one.
+        </p>
+      </section>
+
+      <h2>The app (keep it minimal)</h2>
+
+      <h3>Backend</h3>
+      <p>
+        Node.js, NestJS, GraphQL (<code>@nestjs/graphql</code> +
+        <code>@nestjs/apollo</code>), <code>class-validator</code>, Postgres
+        (Prisma or TypeORM), Jest. Dockerised.
+      </p>
+
+      <h3>Frontend</h3>
+      <p>
+        React 19 + TypeScript, Apollo Client, Tanstack Router. Styling is your
+        choice.
+      </p>
+
+      <h3>Domain (suggested)</h3>
+      <ul>
+        <li><code>Team</code>, <code>Player</code>, <code>Session</code>, <code>Attendance</code></li>
+        <li>
+          Roughly five GraphQL operations: list teams, list players for a
+          team, create player, list sessions, mark attendance
+        </li>
+        <li>One screen: roster list + a way to mark attendance for a session</li>
+      </ul>
+      <p>
+        Prefer a different small domain (e.g. match results)? Go for it —
+        just keep it CRUD-shaped and small.
+      </p>
+
+      <h2>The AI CI/CD pipeline <span style="color: var(--muted); font-weight: 400; font-size: 0.7em">(the actual exercise)</span></h2>
+
+      <div class="pipeline card">
+        <ol>
+          <li>
+            <strong>Issue labelled <code>agent:ready</code></strong> → an
+            <strong>Implementation Agent</strong> picks it up, creates a
+            branch, implements the change with tests, and opens a PR linking
+            the issue.
+          </li>
+          <li>
+            <strong>PR opened / updated</strong> → a
+            <strong>Review Agent</strong> reads the diff and posts a
+            structured risk assessment as a PR comment:
+            <pre><code>{ "risk": "low|medium|high", "score": 0-100, "reasons": [...] }</code></pre>
+          </li>
+          <li>
+            <strong>Routing:</strong>
+            <ul>
+              <li><span class="risk risk-low">low</span> + tests green + no migration → auto-merge</li>
+              <li><span class="risk risk-med">medium</span> or <span class="risk risk-high">high</span> → assign reviewer, add <code>needs-human</code> label, request changes if warranted</li>
+            </ul>
+          </li>
+        </ol>
+      </div>
+
+      <p>
+        Implementation is your choice — Claude Agent SDK, Claude Code GitHub
+        Action, OpenAI Codex, custom orchestration. Whatever you can
+        justify.
+      </p>
+
+      <h3>Risk heuristics</h3>
+      <p>
+        Encode your risk model in a checked-in file (e.g.
+        <code>AGENTS.md</code> or <code>.github/risk-policy.md</code>). We
+        want to see your reasoning, not just the code. Examples of what we'd
+        expect to be classified as high risk: DB migrations, auth/permission
+        code, new external dependencies, large deletions, secret/env
+        changes, anything in payment or auth paths.
+      </p>
+
+      <h2>Seed issues</h2>
+      <p>
+        Write these into your repo before recording your demo, so we can see
+        the loop run end-to-end:
+      </p>
+
+      <div class="seeds">
+        <div class="seed">
+          <span class="n">1</span>
+          <span class="t">Add <code>jerseyNumber</code> field to Player</span>
+          <span class="risk risk-low">low → auto-merge</span>
+        </div>
+        <div class="seed">
+          <span class="n">2</span>
+          <span class="t">Add a CSV export endpoint for the roster</span>
+          <span class="risk risk-med">medium — missing auth</span>
+        </div>
+        <div class="seed">
+          <span class="n">3</span>
+          <span class="t">Bug: attendance toggle doesn't persist on reload</span>
+          <span class="risk risk-low">low / medium</span>
+        </div>
+        <div class="seed">
+          <span class="n">4</span>
+          <span class="t">Soft-delete Player with migration</span>
+          <span class="risk risk-high">high — data risk</span>
+        </div>
+      </div>
+
+      <div class="callout">
+        <strong>Calibration check:</strong> if your review agent correctly
+        differentiates #1 from #4, you've understood the brief.
+      </div>
+
+      <h2>What we'll evaluate</h2>
+      <ul>
+        <li>
+          <strong>Agent orchestration &amp; prompts</strong> — system prompts,
+          guardrails, what the agent is and isn't allowed to touch
+        </li>
+        <li>
+          <strong>Risk model calibration</strong> — does it actually say
+          "high" when it should, or rubber-stamp everything?
+        </li>
+        <li>
+          <strong>Safety &amp; idempotency</strong> — what happens on failure,
+          retries, comment spam, cost control (caching, label gating)
+        </li>
+        <li>
+          <strong>The code itself</strong> — clean NestJS module structure,
+          sensible GraphQL design, tests. We look at your bootstrap commit
+          separately from agent-generated PRs.
+        </li>
+        <li>
+          <strong>Judgement</strong> — choices you made and why, written up
+          in a short README
+        </li>
+      </ul>
+
+      <h2>Deliverables</h2>
+      <ul>
+        <li>
+          A public GitHub repo with the app, the workflow files, the agent
+          prompts/configs, and the risk policy
+        </li>
+        <li>
+          A short README covering: how to run it locally, how the pipeline
+          works, what you'd do next with more time, and an honest note on
+          what AI generated vs. what you wrote
+        </li>
+        <li>
+          A 5–10 minute Loom walking us through the architecture and demoing
+          one issue going low-risk → auto-merge and one going high-risk →
+          human review
+        </li>
+      </ul>
+
+      <h2>Ground rules</h2>
+      <ul>
+        <li>Use AI freely — that's the point. We want to see how you work with it.</li>
+        <li>
+          If something is half-finished, leave a <code>TODO</code> and explain
+          in the README. We'd rather see honest scope than polished-but-shallow.
+        </li>
+        <li>
+          Don't over-engineer the app. A boring CRUD with an excellent
+          pipeline beats a clever app with a brittle one.
+        </li>
+      </ul>
+
+      <footer>
+        <span>Abler · Back End / Fullstack Engineer</span>
+        <span><a href="mailto:johann@abler.io">johann@abler.io</a></span>
+      </footer>
+    </div>
+  </body>
+</html>
