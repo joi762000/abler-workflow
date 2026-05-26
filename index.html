@@ -149,6 +149,52 @@
         border-radius: 999px;
       }
 
+      .phase-time {
+        display: inline-block;
+        margin-left: 10px;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--accent);
+        background: var(--accent-soft);
+        border: 1px solid
+          color-mix(in srgb, var(--accent) 30%, transparent);
+        padding: 2px 10px;
+        border-radius: 999px;
+        vertical-align: 3px;
+        white-space: nowrap;
+      }
+
+      .phase-overview {
+        margin: 20px 0 8px;
+        padding: 0;
+        list-style: none;
+        display: grid;
+        gap: 8px;
+      }
+
+      .phase-overview li {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 12px 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin: 0;
+      }
+
+      .phase-overview .label {
+        font-weight: 600;
+        color: var(--ink);
+      }
+
+      .phase-overview .t {
+        color: var(--muted);
+        font-size: 14px;
+        white-space: nowrap;
+      }
+
       h2 {
         font-size: 22px;
         letter-spacing: -0.01em;
@@ -377,7 +423,7 @@
           <a href="https://abler.io">Abler</a>.
         </p>
         <div class="meta">
-          <span class="chip">~4–6 hours with AI</span>
+          <span class="chip">3 phases · pace yourself</span>
           <span class="chip">Node.js · NestJS · GraphQL</span>
           <span class="chip">React 19 · TypeScript</span>
           <span class="chip">GitHub Actions · LLM agents</span>
@@ -386,15 +432,43 @@
 
       <section>
         <p>
-          The app is intentionally small. The point of the exercise is the
-          <strong>agentic pipeline around it</strong> — how you design and
-          calibrate AI agents to implement, review, and ship code safely. We'd
-          rather see a boring CRUD app with an excellent pipeline than a
-          clever app with a brittle one.
+          The app itself is intentionally small. The focus of this exercise
+          is the <strong>agentic pipeline around it</strong> — how you
+          design and calibrate AI agents to implement, review, and ship
+          code safely.
         </p>
       </section>
 
-      <h2>The app (keep it minimal)</h2>
+      <h2>Phased delivery</h2>
+      <p>
+        This brief is split into three phases.
+        <strong>You don't need to complete all three.</strong> Ship what
+        you can, and for the phases you don't ship, give us a written or
+        verbal report on how you'd approach them — in the README, or as
+        part of your screen recording. A solid phase 1 plus a thoughtful
+        plan for phases 2 and 3 is a perfectly reasonable submission.
+      </p>
+
+      <ul class="phase-overview">
+        <li>
+          <span class="label">Phase 1 · The app</span>
+          <span class="t">~2–3 hours</span>
+        </li>
+        <li>
+          <span class="label">Phase 2 · Implementation Agent</span>
+          <span class="t">~1–2 hours</span>
+        </li>
+        <li>
+          <span class="label">Phase 3 · Review Agent &amp; Routing</span>
+          <span class="t">~1–2 hours</span>
+        </li>
+      </ul>
+
+      <h2>Phase 1 · The app <span class="phase-time">~2–3h</span></h2>
+      <p>
+        Build the smallest credible full-stack app. Keep it intentionally
+        minimal so the agents in phases 2 and 3 have something to extend.
+      </p>
 
       <h3>Backend</h3>
       <p>
@@ -405,64 +479,102 @@
 
       <h3>Frontend</h3>
       <p>
-        React 19 + TypeScript, Apollo Client, Tanstack Router. Styling is your
-        choice.
+        React 19 + TypeScript, Apollo Client, Tanstack Router. Styling is
+        your choice.
       </p>
 
       <h3>Domain (suggested)</h3>
       <ul>
-        <li><code>Team</code>, <code>Player</code>, <code>Session</code>, <code>Attendance</code></li>
+        <li>
+          <code>Team</code>, <code>Player</code>, <code>Session</code>,
+          <code>Attendance</code>
+        </li>
         <li>
           Roughly five GraphQL operations: list teams, list players for a
           team, create player, list sessions, mark attendance
         </li>
-        <li>One screen: roster list + a way to mark attendance for a session</li>
+        <li>
+          One screen: roster list + a way to mark attendance for a session
+        </li>
       </ul>
       <p>
         Prefer a different small domain (e.g. match results)? Go for it —
         just keep it CRUD-shaped and small.
       </p>
 
-      <h2>The AI CI/CD pipeline <span style="color: var(--muted); font-weight: 400; font-size: 0.7em">(the actual exercise)</span></h2>
+      <h2>
+        Phase 2 · Implementation Agent
+        <span class="phase-time">~1–2h</span>
+      </h2>
+      <p>
+        Wire up GitHub so that when an issue is labelled
+        <code>agent:ready</code>, an autonomous agent picks it up,
+        implements the change, and opens a pull request.
+      </p>
 
       <div class="pipeline card">
         <ol>
           <li>
-            <strong>Issue labelled <code>agent:ready</code></strong> → an
-            <strong>Implementation Agent</strong> picks it up, creates a
-            branch, implements the change with tests, and opens a PR linking
-            the issue.
+            <strong>Trigger:</strong> an issue labelled
+            <code>agent:ready</code> fires a GitHub Action.
           </li>
           <li>
-            <strong>PR opened / updated</strong> → a
-            <strong>Review Agent</strong> reads the diff and posts a
-            structured risk assessment as a PR comment:
-            <pre><code>{ "risk": "low|medium|high", "score": 0-100, "reasons": [...] }</code></pre>
-          </li>
-          <li>
-            <strong>Routing:</strong>
-            <ul>
-              <li><span class="risk risk-low">low</span> + tests green + no migration → auto-merge</li>
-              <li><span class="risk risk-med">medium</span> or <span class="risk risk-high">high</span> → assign reviewer, add <code>needs-human</code> label, request changes if warranted</li>
-            </ul>
+            <strong>Implementation Agent:</strong> reads the issue, creates
+            a branch (<code>agent/issue-&lt;n&gt;</code>), implements the
+            change with tests, and opens a PR linking the issue.
           </li>
         </ol>
       </div>
 
       <p>
-        Implementation is your choice — Claude Agent SDK, Claude Code GitHub
-        Action, OpenAI Codex, custom orchestration. Whatever you can
-        justify.
+        Implementation is your choice — Claude Agent SDK, Claude Code
+        GitHub Action, OpenAI Codex, custom orchestration. Whatever you
+        can justify. Think about: what context does the agent get? What
+        tools? What is it allowed to touch?
       </p>
+
+      <h2>
+        Phase 3 · Review Agent &amp; Routing
+        <span class="phase-time">~1–2h</span>
+      </h2>
+      <p>
+        When the implementation agent opens a PR, a review agent reads the
+        diff, assesses risk, and the workflow routes the PR accordingly.
+      </p>
+
+      <div class="pipeline card">
+        <ol style="counter-reset: step 2">
+          <li>
+            <strong>Review Agent:</strong> on PR opened/updated, reads the
+            diff and posts a structured risk assessment as a PR comment:
+            <pre><code>{ "risk": "low|medium|high", "score": 0-100, "reasons": [...] }</code></pre>
+          </li>
+          <li>
+            <strong>Routing:</strong>
+            <ul>
+              <li>
+                <span class="risk risk-low">low</span> + tests green + no
+                migration → auto-merge
+              </li>
+              <li>
+                <span class="risk risk-med">medium</span> or
+                <span class="risk risk-high">high</span> → assign reviewer,
+                add <code>needs-human</code> label, request changes if
+                warranted
+              </li>
+            </ul>
+          </li>
+        </ol>
+      </div>
 
       <h3>Risk heuristics</h3>
       <p>
         Encode your risk model in a checked-in file (e.g.
         <code>AGENTS.md</code> or <code>.github/risk-policy.md</code>). We
-        want to see your reasoning, not just the code. Examples of what we'd
-        expect to be classified as high risk: DB migrations, auth/permission
-        code, new external dependencies, large deletions, secret/env
-        changes, anything in payment or auth paths.
+        want to see your reasoning, not just the code. Examples of what
+        we'd expect to be classified as high risk: DB migrations,
+        auth/permission code, new external dependencies, large deletions,
+        secret/env changes, anything in payment or auth paths.
       </p>
 
       <h2>Seed issues</h2>
@@ -496,7 +608,8 @@
 
       <div class="callout">
         <strong>Calibration check:</strong> if your review agent correctly
-        differentiates #1 from #4, you've understood the brief.
+        assigns risk scores to issues 1–4, that's a sufficient risk
+        policy.
       </div>
 
       <h2>What we'll evaluate</h2>
@@ -527,31 +640,45 @@
       <h2>Deliverables</h2>
       <ul>
         <li>
-          A public GitHub repo with the app, the workflow files, the agent
+          A <strong>private</strong> GitHub repo (shared with us)
+          containing the app, the workflow files, the agent
           prompts/configs, and the risk policy
         </li>
         <li>
           A short README covering: how to run it locally, how the pipeline
-          works, what you'd do next with more time, and an honest note on
-          what AI generated vs. what you wrote
+          works, what you'd do next with more time, an honest note on what
+          AI generated vs. what you wrote, and — for any phase you didn't
+          ship — how you'd approach it
         </li>
         <li>
-          A 5–10 minute Loom walking us through the architecture and demoing
-          one issue going low-risk → auto-merge and one going high-risk →
-          human review
+          A 5–10 minute screen recording with voice-over (e.g. using
+          <a href="https://www.loom.com">Loom</a>) walking us through the
+          architecture. If you completed phases 2 and 3, demo one issue
+          going low-risk → auto-merge and one going high-risk → human
+          review. If you only completed phase 1, use the recording to
+          talk us through your plan for the remaining phases.
         </li>
       </ul>
 
       <h2>Ground rules</h2>
       <ul>
-        <li>Use AI freely — that's the point. We want to see how you work with it.</li>
         <li>
-          If something is half-finished, leave a <code>TODO</code> and explain
-          in the README. We'd rather see honest scope than polished-but-shallow.
+          Use AI freely — that's the point. We want to see how you work
+          with it.
+        </li>
+        <li>
+          If something is half-finished, leave a <code>TODO</code> and
+          explain in the README. We'd rather see honest scope than
+          polished-but-shallow.
         </li>
         <li>
           Don't over-engineer the app. A boring CRUD with an excellent
           pipeline beats a clever app with a brittle one.
+        </li>
+        <li>
+          <strong>Please keep this assessment confidential.</strong> Don't
+          share this brief, your repo, or your solution with anyone
+          outside the hiring process.
         </li>
       </ul>
 
